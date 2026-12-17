@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BASO II - Proctored Online Assignment</title>
+  <title>BBA, BSCP and BScAcc - Proctored Online Assignment</title>
   <!-- MediaPipe Face Detection (Full CDN Path) -->
   <script src="https://jsdelivr.net" crossorigin="anonymous"></script>
   <style>
@@ -23,7 +23,7 @@
     header p { margin: 5px 0 0; color: #4a5568; font-size: 0.95rem; }
     .form-group { margin-bottom: 16px; }
     label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
-    input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 1rem; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 1rem; }
     input[readonly] { background: #edf2f7; font-weight: 600; color: var(--primary); }
     button { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; }
     button:hover { background: var(--accent); }
@@ -74,7 +74,7 @@
 <div class="container">
   <header>
     <h1>St. Augustine University of Tanzania (SAUT)</h1>
-    <p>BASO II — Proctored Individual Online Assignment</p>
+    <p>BBA, BSCP and BScAcc — Proctored Individual Online Assignment</p>
   </header>
 
   <div id="messageBox" class="alert alert-error hidden"></div>
@@ -97,12 +97,17 @@
 
     <div class="form-group">
       <label for="program">Program</label>
-      <input type="text" id="program" value="BASO II" readonly>
+      <select id="program" required>
+        <option value="">Select your program</option>
+        <option value="BBA">BBA</option>
+        <option value="BSCP">BSCP</option>
+        <option value="BScAcc">BScAcc</option>
+      </select>
     </div>
 
     <div class="form-group">
       <label for="regNumber">Registration Number</label>
-      <input type="text" id="regNumber" placeholder="e.g., BASO/2025/12345" required>
+      <input type="text" id="regNumber" placeholder="e.g., BBA/2025/12345" required>
     </div>
 
     <div class="form-group">
@@ -154,7 +159,7 @@
 </div>
 
 <script>
-  // === PASTE YOUR NEW BASO II WEB APP URL BELOW ===
+  // === PASTE YOUR BBA, BSCP AND BScAcc WEB APP URL BELOW ===
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwiaKvpdG5qbNazkoGR-w3VRePLTogNJonK2joMHI4_oG-KmVqYnkYsoYJNV9IggYs9/exec";
   const DURATION_MINUTES = 15;
   const VOICE_THRESHOLD = 18;
