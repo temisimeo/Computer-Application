@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BBA, BSCP and BScAcc Online Assignment</title>
-  <!-- MediaPipe Face Detection -->
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/face_detection.js" crossorigin="anonymous"></script>
+  <title>BASO II - Proctored Online Assignment</title>
+  <!-- MediaPipe Face Detection (Full CDN Path) -->
+  <script src="https://jsdelivr.net" crossorigin="anonymous"></script>
   <style>
     :root {
       --primary: #1a365d;
@@ -51,7 +51,7 @@
 
     .question-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px; margin-bottom: 18px; background: #fff; }
     .question-title { font-weight: 600; margin-bottom: 12px; font-size: 1.02rem; }
-    .option-label { display: flex; align-items: center; padding: 8px 10px; border: 1px solid #edf2f7; border-radius: 6px; margin-bottom: 8px; cursor: pointer; font-weight: 400; }
+    .option-label { display: flex; align-items: center; padding: 8px 10px; border: 1px solid #edf2f7; border-radius: 6px; margin-bottom: 8px; cursor: pointer; }
     .option-label:hover { background: #f7fafc; }
     .option-label input { width: auto; margin-right: 10px; }
     .camera-setup { text-align: center; margin-bottom: 15px; }
@@ -74,7 +74,7 @@
 <div class="container">
   <header>
     <h1>St. Augustine University of Tanzania (SAUT)</h1>
-    <p>Do it alone</p>
+    <p>BASO II — Proctored Individual Online Assignment</p>
   </header>
 
   <div id="messageBox" class="alert alert-error hidden"></div>
@@ -84,12 +84,9 @@
     <div class="alert alert-info">
       <strong>Strict Proctoring Rules (Audio & Picture Evidence Active):</strong>
       <ul style="margin: 6px 0 0 18px; padding: 0;">
-        <li><strong>Single Face Only:</strong> Zero faces or more than 1 face on screen for about 8 seconds triggers picture + sound capture and auto-submits as cheating.</li>
+        <li><strong>Single Face Only:</strong> Zero faces or more than 1 face on screen triggers picture + sound capture and auto-submits as cheating.</li>
         <li><strong>Voice Detection:</strong> Talking continuously for 10 seconds captures picture + sound evidence and auto-submits as cheating.</li>
-        <li><strong>Full-Screen Lock:</strong> Exiting full-screen gives a 10-second return timer (max 2 warnings allowed). Not applicable on devices that do not support full-screen.</li>
-        <li><strong>Do not switch tabs or minimize the window</strong> during the assignment.</li>
-        <li><strong>Privacy notice:</strong> Your camera and microphone are used only for exam supervision. Photo and audio evidence is saved only when a violation happens and is used only by your lecturer for academic integrity purposes.</li>
-        <li>If you refresh the page, the timer continues; it does not restart.</li>
+        <li><strong>Full-Screen Lock:</strong> Exiting full-screen gives a 10-second return timer (max 2 warnings allowed).</li>
       </ul>
     </div>
 
@@ -100,17 +97,17 @@
 
     <div class="form-group">
       <label for="program">Program</label>
-      <input type="text" id="program" value="BBA, BSCP and BScAcc" readonly>
+      <input type="text" id="program" value="BASO II" readonly>
     </div>
 
     <div class="form-group">
       <label for="regNumber">Registration Number</label>
-      <input type="text" id="regNumber" placeholder="e.g., BBA/2025/12345" required>
+      <input type="text" id="regNumber" placeholder="e.g., BASO/2025/12345" required>
     </div>
 
     <div class="form-group">
       <label for="fullName">Full Name</label>
-      <input type="text" id="fullName" placeholder="Enter your full name" required>
+      <input type="text" id="fullName" placeholder="Enter your full official name" required>
     </div>
 
     <button id="startBtn" onclick="startAssignment()" disabled>Start Proctored Assignment</button>
@@ -149,7 +146,7 @@
 
   <!-- STEP 3: SUBMISSION RECEIPT -->
   <div id="resultSection" class="hidden result-box">
-    <h2 id="resultTitle" style="color: var(--primary);">Submission Confirmed</h2>
+    <h2 style="color: var(--primary);">Submission Confirmed</h2>
     <p id="resultStudentInfo"></p>
     <div class="score-badge" id="scoreDisplay"></div>
     <p id="resultNote" style="color: #4a5568;"></p>
@@ -157,22 +154,19 @@
 </div>
 
 <script>
-  // === PASTE YOUR WEB APP URL BELOW ===
+  // === PASTE YOUR NEW BASO II WEB APP URL BELOW ===
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwiaKvpdG5qbNazkoGR-w3VRePLTogNJonK2joMHI4_oG-KmVqYnkYsoYJNV9IggYs9/exec";
-  const DURATION_MINUTES = 15;   // Lazima ilingane na DURATION_MINUTES kwenye Code.gs
+  const DURATION_MINUTES = 15;
   const VOICE_THRESHOLD = 18;
-  const BAD_FACE_LIMIT_SECONDS = 8;
-  // ====================================
+  // ================================================
 
   let mediaStream = null;
   let currentQuestions = [];
   let timerInterval = null;
   let timeRemaining = DURATION_MINUTES * 60;
-  let endAtMs = 0;
   let examActive = false;
   let isSubmitting = false;
 
-  let finalReason = null;          // sababu ya kuwasilisha (huhifadhiwa kwa ajili ya retry)
   let violationPhotoBase64 = "";
   let violationAudioBase64 = "";
 
@@ -182,7 +176,7 @@
   let rollingAudioChunks = [];
   let recordedMimeType = "audio/webm";
 
-  // Proctoring State
+  // Proctoring State Variables
   let fsWarnings = 0;
   let fsGraceTimer = null;
   let fsGraceSeconds = 10;
@@ -193,34 +187,6 @@
 
   let speechDurationMs = 0;
   let lastAudioCheck = 0;
-  let audioCtxRef = null;
-
-  const docEl = document.documentElement;
-  const canFullscreen = !!(docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen);
-
-  function isFullscreenNow() {
-    return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
-  }
-
-  function requestFs() {
-    const reqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
-    if (reqFs) {
-      try { return Promise.resolve(reqFs.call(docEl)).catch(() => {}); } catch (e) {}
-    }
-    return Promise.resolve();
-  }
-
-  function exitFs() {
-    try {
-      const ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
-      if (ex && isFullscreenNow()) Promise.resolve(ex.call(document)).catch(() => {});
-    } catch (e) {}
-  }
-
-  function stopMedia() {
-    try { if (mediaStream) mediaStream.getTracks().forEach(t => t.stop()); } catch (e) {}
-    try { if (audioCtxRef) audioCtxRef.close(); } catch (e) {}
-  }
 
   // 1. Initialize Camera & Microphone on Load
   window.addEventListener("DOMContentLoaded", async () => {
@@ -261,10 +227,8 @@
 
   function startRollingAudioBuffer() {
     try {
+      const audioOnlyStream = new MediaStream(mediaStream.getAudioTracks());
       if (typeof MediaRecorder === "undefined") return;
-      const audioTracks = mediaStream.getAudioTracks();
-      if (!audioTracks.length) return;
-      const audioOnlyStream = new MediaStream(audioTracks);
 
       const preferredTypes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
       let options = {};
@@ -325,9 +289,7 @@
       if (rollingRecorder.state === "recording") {
         try { rollingRecorder.requestData(); } catch (e) {}
         rollingRecorder.onstop = finalizeBlob;
-        setTimeout(() => {
-          try { rollingRecorder.stop(); } catch (e) { finalizeBlob(); }
-        }, 150);
+        setTimeout(() => rollingRecorder.stop(), 150);
       } else {
         finalizeBlob();
       }
@@ -350,8 +312,10 @@
     startBtn.textContent = "Verifying & Loading...";
 
     try {
-      if (canFullscreen) {
-        await requestFs();
+      const el = document.documentElement;
+      const reqFs = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (reqFs) {
+        await reqFs.call(el).catch(() => {});
       }
 
       const response = await fetch(SCRIPT_URL, {
@@ -367,7 +331,7 @@
       const data = await response.json();
 
       if (data.status !== "OK") {
-        exitFs();
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
         showMessage(data.message || "Unable to start assignment.");
         startBtn.disabled = false;
         startBtn.textContent = "Start Proctored Assignment";
@@ -375,8 +339,6 @@
       }
 
       currentQuestions = data.questions;
-      // Muda uliobaki unatoka server (reload haianzishi muda upya)
-      timeRemaining = Number(data.remainingSeconds) > 0 ? Number(data.remainingSeconds) : DURATION_MINUTES * 60;
       renderQuestions(currentQuestions);
 
       document.getElementById("studentDisplay").textContent = data.student.fullName;
@@ -393,49 +355,36 @@
       startSingleFaceMonitor();
 
     } catch (err) {
-      exitFs();
       showMessage("Network error: " + err.message);
       startBtn.disabled = false;
       startBtn.textContent = "Start Proctored Assignment";
     }
   }
 
-  // Maswali yanaingizwa kwa DOM + textContent (salama, hakuna innerHTML)
   function renderQuestions(questions) {
     const container = document.getElementById("questionsContainer");
     container.innerHTML = "";
     questions.forEach((q, idx) => {
       const card = document.createElement("div");
       card.className = "question-card";
-
-      const title = document.createElement("div");
-      title.className = "question-title";
-      title.textContent = `${idx + 1}. ${q.question}`;
-      card.appendChild(title);
-
+      let optionsHtml = "";
       q.options.forEach(opt => {
-        const label = document.createElement("label");
-        label.className = "option-label";
-        const input = document.createElement("input");
-        input.type = "radio";
-        input.name = q.id;
-        input.value = opt;
-        const span = document.createElement("span");
-        span.textContent = opt;
-        label.appendChild(input);
-        label.appendChild(span);
-        card.appendChild(label);
+        optionsHtml += `
+          <label class="option-label">
+            <input type="radio" name="${q.id}" value="${opt.replace(/"/g, '&quot;')}">
+            <span>${opt}</span>
+          </label>
+        `;
       });
-
+      card.innerHTML = `<div class="question-title">${idx + 1}. ${q.question}</div>${optionsHtml}`;
       container.appendChild(card);
     });
   }
 
   function startTimer() {
-    endAtMs = Date.now() + timeRemaining * 1000;
     updateTimerDisplay();
     timerInterval = setInterval(() => {
-      timeRemaining = Math.max(0, Math.round((endAtMs - Date.now()) / 1000));
+      timeRemaining--;
       updateTimerDisplay();
       if (timeRemaining <= 0) {
         clearInterval(timerInterval);
@@ -457,11 +406,13 @@
   function handleFullscreenExit() {
     if (!examActive || isSubmitting) return;
 
-    if (!isFullscreenNow()) {
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+
+    if (!isFs) {
       if (!document.getElementById("fsOverlay").classList.contains("hidden")) return;
 
       fsWarnings++;
-      document.getElementById("fsBadge").textContent = `FS Warnings: ${Math.min(fsWarnings, 2)}/2`;
+      document.getElementById("fsBadge").textContent = `FS Warnings: ${fsWarnings}/2`;
       document.getElementById("fsBadge").classList.add("danger");
 
       if (fsWarnings > 2) {
@@ -491,12 +442,10 @@
   }
 
   function startFullscreenMonitor() {
-    // Full-screen inafuatiliwa tu kwenye vifaa vinavyoiunga mkono (si iPhone)
-    if (canFullscreen) {
-      document.addEventListener("fullscreenchange", handleFullscreenExit);
-      document.addEventListener("webkitfullscreenchange", handleFullscreenExit);
-      setTimeout(handleFullscreenExit, 500);
-    }
+    document.addEventListener("fullscreenchange", handleFullscreenExit);
+    document.addEventListener("webkitfullscreenchange", handleFullscreenExit);
+
+    setTimeout(handleFullscreenExit, 500);
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && examActive && !isSubmitting) {
@@ -506,7 +455,11 @@
   }
 
   function reEnterFullscreen() {
-    requestFs();
+    const el = document.documentElement;
+    const reqFs = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (reqFs) {
+      reqFs.call(el).catch(() => {});
+    }
   }
 
   // =========================================================
@@ -514,10 +467,7 @@
   // =========================================================
   async function startVoiceWaveMonitor() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass || !mediaStream.getAudioTracks().length) return;
-
     const audioCtx = new AudioContextClass();
-    audioCtxRef = audioCtx;
     if (audioCtx.state === "suspended") {
       await audioCtx.resume();
     }
@@ -604,7 +554,7 @@
     }
 
     faceDetection = new window.FaceDetection({
-      locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/${file}`
+      locateFile: (file) => `https://jsdelivr.net{file}`
     });
 
     faceDetection.setOptions({
@@ -625,11 +575,9 @@
         badFaceSeconds++;
         videoEl.classList.add("warn");
         faceBadge.classList.add("danger");
-        faceBadge.textContent = count === 0
-          ? `No Face (${badFaceSeconds}s)`
-          : `Multiple Faces: ${count} (${badFaceSeconds}s)`;
+        faceBadge.textContent = count === 0 ? `No Face (${badFaceSeconds}s)` : `Multiple Faces: ${count} (${badFaceSeconds}s)`;
 
-        if (badFaceSeconds >= BAD_FACE_LIMIT_SECONDS) {
+        if (badFaceSeconds >= 4) {
           const reason = count === 0
             ? "CHEATING VIOLATION: Student left camera view (0 faces detected)"
             : `CHEATING VIOLATION: Multiple faces detected on screen (${count} faces)`;
@@ -649,11 +597,7 @@
     }, 1000);
   }
 
-  // =========================================================
-  // SUBMISSION
-  // =========================================================
-  // Ushahidi (picha + sauti) unachukuliwa mara ya kwanza tu.
-  // Retry inatumia sababu na ushahidi ule ule.
+  // Captures BOTH photo and 10-second sound clip on ANY cheating violation
   async function triggerSubmission(reason, captureEvidence) {
     if (isSubmitting) return;
     isSubmitting = true;
@@ -666,22 +610,18 @@
 
     const submitBtn = document.getElementById("submitBtn");
     submitBtn.disabled = true;
+    submitBtn.textContent = captureEvidence ? "Capturing Photo & Sound Evidence..." : "Submitting...";
 
-    if (finalReason === null) {
-      finalReason = reason;
-      submitBtn.textContent = captureEvidence ? "Capturing Photo & Sound Evidence..." : "Submitting...";
-
-      if (captureEvidence) {
-        violationPhotoBase64 = captureSnapshot();
-        violationAudioBase64 = await getRecordedAudioBase64();
-      } else if (rollingRecorder && rollingRecorder.state === "recording") {
-        try { rollingRecorder.stop(); } catch (e) {}
-      }
-    } else {
-      submitBtn.textContent = "Submitting...";
+    if (captureEvidence) {
+      violationPhotoBase64 = captureSnapshot();
+      violationAudioBase64 = await getRecordedAudioBase64();
+    } else if (rollingRecorder && rollingRecorder.state === "recording") {
+      rollingRecorder.stop();
     }
 
-    exitFs();
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
 
     const answers = {};
     currentQuestions.forEach(q => {
@@ -694,7 +634,7 @@
       fullName: document.getElementById("fullName").value.trim(),
       program: document.getElementById("program").value.trim(),
       answers: answers,
-      note: finalReason,
+      note: reason,
       violationPhotoBase64: violationPhotoBase64,
       violationAudioBase64: violationAudioBase64
     };
@@ -712,23 +652,16 @@
 
       document.getElementById("examSection").classList.add("hidden");
       document.getElementById("resultSection").classList.remove("hidden");
-      hideMessage();
 
       if (res.status === "SUBMITTED") {
-        document.getElementById("resultTitle").textContent = "Submission Confirmed";
         document.getElementById("resultStudentInfo").textContent = `${payload.fullName} (${payload.regNumber})`;
         document.getElementById("scoreDisplay").textContent = `Score: ${res.score} / ${res.total}`;
-        document.getElementById("resultNote").textContent = `Status: ${finalReason}`;
-        stopMedia();
+        document.getElementById("resultNote").textContent = `Status: ${reason}`;
       } else {
-        document.getElementById("resultTitle").textContent = "Submission Not Accepted";
-        document.getElementById("resultStudentInfo").textContent = `${payload.fullName} (${payload.regNumber})`;
-        document.getElementById("scoreDisplay").textContent = "";
-        document.getElementById("resultNote").textContent = res.message || "Submission error. Please contact your lecturer.";
-        stopMedia();
+        showMessage(res.message || "Submission error.");
       }
     } catch (err) {
-      showMessage("Submission failed (network problem): " + err.message + ". Check your internet and press Retry Submit.");
+      showMessage("Submission failed: " + err.message);
       isSubmitting = false;
       submitBtn.disabled = false;
       submitBtn.textContent = "Retry Submit";
@@ -736,8 +669,7 @@
   }
 
   function confirmSubmit(note) {
-    // Kwenye retry (au baada ya ukiukaji) hakuna haja ya kuuliza tena
-    if (finalReason !== null || confirm("Are you sure you want to submit your assignment now?")) {
+    if (confirm("Are you sure you want to submit your assignment now?")) {
       triggerSubmission(note, false);
     }
   }
