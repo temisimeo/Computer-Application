@@ -344,6 +344,13 @@
       }
 
       currentQuestions = data.questions;
+      timeRemaining = Number(data.remainingSeconds);
+      if (!Number.isFinite(timeRemaining) || timeRemaining <= 0) {
+        showMessage("Your assignment time has expired. Please contact the instructor.");
+        startBtn.disabled = false;
+        startBtn.textContent = "Start Proctored Assignment";
+        return;
+      }
       renderQuestions(currentQuestions);
 
       document.getElementById("studentDisplay").textContent = data.student.fullName;
